@@ -551,7 +551,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                             width: 80,
                                             fit: BoxFit.cover,
                                             image:
-                                                '${Provider.of<SplashProvider>(context, listen: false).baseUrls?.productImageUrl}/${(orderProvider.orderDetails?[index].productDetails?.image?.isNotEmpty ?? false) ? (orderProvider.orderDetails?[index].productDetails?.image?.first) : ''}',
+                                                '${Provider.of<SplashProvider>(context, listen: false).baseUrls?.productImageUrl}/${orderProvider.orderDetails?[index].resolvedImage ?? ''}',
                                             imageErrorBuilder: (c, o, s) =>
                                                 Image.asset(
                                                   Images.placeholderImage,
@@ -689,25 +689,43 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                                               Builder(
                                                 builder: (context) {
-                                                  return (variationValue
-                                                              .isNotEmpty &&
-                                                          variationValue !=
-                                                              'null')
+                                                  final detailItem = orderProvider.orderDetails?[index];
+                                                  final String? rawColor = detailItem?.colorCode;
+                                                  Color? swatchColor;
+                                                  if (rawColor != null && rawColor.isNotEmpty) {
+                                                    final clean = rawColor.replaceFirst('#', '').trim();
+                                                    final parsed = clean.length == 6
+                                                        ? int.tryParse('FF$clean', radix: 16)
+                                                        : null;
+                                                    if (parsed != null) swatchColor = Color(parsed);
+                                                  }
+                                                  final String displayVariant = (variationValue.isNotEmpty &&
+                                                          variationValue != 'null')
+                                                      ? variationValue
+                                                      : (detailItem?.variant ?? '');
+                                                  return (displayVariant.isNotEmpty &&
+                                                          displayVariant != 'null')
                                                       ? Row(
                                                           children: [
                                                             Container(
-                                                              height: 10,
-                                                              width: 10,
+                                                              height: 11,
+                                                              width: 11,
                                                               decoration: BoxDecoration(
                                                                 shape: BoxShape
                                                                     .circle,
-                                                                color:
+                                                                color: swatchColor ??
                                                                     Theme.of(
                                                                           context,
                                                                         )
                                                                         .textTheme
                                                                         .bodyLarge!
                                                                         .color,
+                                                                border: swatchColor != null
+                                                                    ? Border.all(
+                                                                        color: Colors.black26,
+                                                                        width: 0.7,
+                                                                      )
+                                                                    : null,
                                                               ),
                                                             ),
                                                             const SizedBox(
@@ -716,7 +734,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                             ),
 
                                                             Text(
-                                                              variationValue,
+                                                              displayVariant,
                                                               style: rubikRegular
                                                                   .copyWith(
                                                                     fontSize:
@@ -1345,7 +1363,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   double? _getDeliveryCharge(OrderModel? order) {
-    if (order?.orderType == 'delivery') {
+    if (order?.orderType == 'delivery' ||
+        order?.orderType == 'fast_delivery' ||
+        order?.orderType == 'convenient_delivery' ||
+        order?.orderType == 'self_pickup') {
       return (order?.deliveryCharge ?? 0.0) + (order?.weightCharge ?? 0.0);
     }
     return null;

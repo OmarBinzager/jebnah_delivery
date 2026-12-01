@@ -14,6 +14,8 @@ class OrderDetailsModel {
   String? _createdAt;
   String? _updatedAt;
   String? _variant;
+  String? _colorCode;
+  String? _variantImage;
   bool? _isVatInclude;
   Map<String, dynamic>? _formattedVariation;
   String? _sellerName;
@@ -33,6 +35,8 @@ class OrderDetailsModel {
         String? createdAt,
         String? updatedAt,
         String? variant,
+        String? colorCode,
+        String? variantImage,
         bool? isVatInclude,
         Map<String, dynamic>? formattedVariation,
       }) {
@@ -49,6 +53,8 @@ class OrderDetailsModel {
     _createdAt = createdAt;
     _updatedAt = updatedAt;
     _variant = variant;
+    _colorCode = colorCode;
+    _variantImage = variantImage;
     _isVatInclude = isVatInclude;
     _formattedVariation = formattedVariation;
   }
@@ -66,9 +72,21 @@ class OrderDetailsModel {
   String? get createdAt => _createdAt;
   String? get updatedAt => _updatedAt;
   String? get variant => _variant;
+  String? get colorCode => _colorCode;
+  String? get variantImage => _variantImage;
   bool? get isVatInclude => _isVatInclude;
   Map<String, dynamic>? get modifiedVariation => _formattedVariation;
   String? get sellerName => _sellerName;
+
+  String? get resolvedImage {
+    if (_variantImage != null && _variantImage!.trim().isNotEmpty && _variantImage != 'null') {
+      return _variantImage!.trim();
+    }
+    if (_productDetails?.image?.isNotEmpty ?? false) {
+      return _productDetails!.image!.first;
+    }
+    return null;
+  }
 
   OrderDetailsModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? '');
@@ -101,6 +119,8 @@ class OrderDetailsModel {
     _createdAt = json['created_at']?.toString();
     _updatedAt = json['updated_at']?.toString();
     _variant = json['variant']?.toString();
+    _colorCode = json['color_code']?.toString();
+    _variantImage = json['variant_image']?.toString();
     _isVatInclude = '${json['vat_status']}' == 'included';
     if (json['formatted_variation'] is Map) {
       _formattedVariation = Map<String, dynamic>.from(json['formatted_variation']);
@@ -128,6 +148,8 @@ class OrderDetailsModel {
     data['created_at'] = _createdAt;
     data['updated_at'] = _updatedAt;
     data['variant'] = _variant;
+    data['color_code'] = _colorCode;
+    data['variant_image'] = _variantImage;
     data['included'] = _isVatInclude;
     data['formatted_variation'] = _formattedVariation;
     return data;
